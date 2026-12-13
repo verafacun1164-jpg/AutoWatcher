@@ -18,11 +18,20 @@ class ServicioToques : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        Estado.toques = this
+        Estado.alCambiarTexto = { t ->
+            boton?.post {
+                boton?.text = t
+                if (t == "▶") activo = false
+            }
+        }
         val wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val b = Button(this)
         b.text = "▶"
+        b.textSize = 14f
+        b.setPadding(0, 0, 0, 0)
         val params = WindowManager.LayoutParams(
-            150, 150,
+            170, 170,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
@@ -69,7 +78,12 @@ class ServicioToques : AccessibilityService() {
     }
 
     private fun alternar() {
+        if (!activo && !Estado.capturando) {
+            Toast.makeText(this, "Primero inicia la captura en la app", Toast.LENGTH_SHORT).show()
+            return
+        }
         activo = !activo
+        Estado.activo = activo
         boton?.text = if (activo) "⏸" else "▶"
         Toast.makeText(this, if (activo) "Activo" else "Pausado", Toast.LENGTH_SHORT).show()
     }
@@ -99,6 +113,8 @@ class ServicioToques : AccessibilityService() {
 
     override fun onDestroy() {
         super.onDestroy()
+        Estado.toques = null
+        Estado.alCambiarTexto = null
         val wm = getSystemService(WINDOW_SERVICE) as WindowManager
         boton?.let { wm.removeView(it) }
     }
