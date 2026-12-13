@@ -141,7 +141,7 @@ class ServicioCaptura : Service() {
             imagen.close()
         }
         Estado.alCambiarTexto?.invoke("⏸ " + Estado.zonas.size)
-    }
+    }        Despliegue.intentar((ancho / factor).toInt(), (alto / factor).toInt())
 
     private fun buscarZonas(px: IntArray, stride: Int, w: Int, h: Int): List<Zona> {
         val celda = 8
